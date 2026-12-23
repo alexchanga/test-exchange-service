@@ -1,77 +1,29 @@
-# Desafío Técnico – API de Tipo de Cambio
+# Exchange Service
 
-## Descripción
+Microservicio de conversión de monedas con Spring Boot. Consulta el tipo de cambio en
+ExchangeRate-API y registra cada conversión en una base de datos H2.
 
-Microservicio en Java para consumir un servicio externo de tipo de cambio y exponer una API REST que permita convertir montos entre distintas monedas.
+## Requisitos
 
----
+- JDK 17
+- API key de ExchangeRate-API
 
-## Stack Tecnológico
+## Configuración
 
-| Tecnología | Versión |
-|---|---|
-| Java | 17 |
-| Spring Boot | 4.0.6 |
-| Spring Cloud OpenFeign | 2025.1.1 |
-| H2 (base de datos en memoria) | Runtime |
-| Spring Data JPA | Incluido |
-| Lombok | Incluido |
-| Maven | Wrapper incluido |
+La API key se lee de la variable de entorno `EXCHANGE_API_KEY`.
 
----
+## Ejecución
 
-## Lo que ya está configurado
+**IntelliJ IDEA:** Run → Edit Configurations → Environment variables →
+`EXCHANGE_API_KEY=tu_api_key`, y ejecutar `ExchangeServiceApplication`.
 
-### Cliente HTTP externo (OpenFeign)
+La aplicación levanta en `http://localhost:8080`.
 
-El cliente Feign ya está implementado y apuntando a la API pública de tipo de cambio:
+## Ejemplo
 
-- **Interfaz:** `infrastructure/external/ExchangeRateApiClient.java`
-- **DTO de respuesta:** `infrastructure/external/dto/ExchangeRateApiResponse.java`
-- **API usada:** `https://v6.exchangerate-api.com/v6`
-- **Endpoint:** `GET /{apiKey}/latest/{baseCurrency}`
+**`POST /api/conversion`**
 
-La clase principal ya tiene habilitado `@EnableFeignClients`.
-
-### Base de datos H2
-
-Datasource, JPA y consola H2 listos en `application.yaml`:
-
-| Parámetro | Valor |
-|---|---|
-| JDBC URL | `jdbc:h2:mem:testdb` |
-| Usuario | `sa` |
-| Password | `password` |
-| Consola | `http://localhost:8080/h2-console` |
-| DDL | `update` (auto-creación de tablas) |
-
-### Estructura de paquetes sugerida
-
-```
-pe.test.exchange
-├── domain
-│   ├── model           ← Entidades JPA
-│   ├── repository      ← Interfaces de repositorio
-│   ├── service         ← Contratos de dominio
-│   └── exception       ← Excepciones de dominio
-├── application
-│   ├── controller      ← Endpoints REST
-│   ├── service         ← Lógica de aplicación
-│   └── dto             ← Request / Response
-└── infrastructure
-    ├── external        ← Cliente Feign (YA IMPLEMENTADO)
-    └── persistence     ← Implementaciones de repositorio
-```
-
----
-
-## Lo que debes implementar
-
-### 1. Endpoint de conversión
-
-Exponer `POST /api/conversion` con el siguiente contrato:
-
-**Request:**
+Request:
 ```json
 {
   "monto": 100,
@@ -80,7 +32,7 @@ Exponer `POST /api/conversion` con el siguiente contrato:
 }
 ```
 
-**Response:**
+Response `200 OK`:
 ```json
 {
   "monto": 100,
@@ -90,41 +42,3 @@ Exponer `POST /api/conversion` con el siguiente contrato:
   "tipoCambio": 3.70
 }
 ```
-
-### 2. Integración con el cliente Feign existente
-
-Usar `ExchangeRateApiClient` para obtener el tipo de cambio real desde:
-
-```
-https://v6.exchangerate-api.com/v6/{apiKey}/latest/{baseCurrency}
-```
-
-La API key ya está configurada en `application.yaml` bajo `exchange-rate.api.key`.
-
-### 3. Persistencia
-
-Almacenar cada conversión en H2 con los siguientes datos:
-
-- Monto original
-- Moneda origen / destino
-- Tipo de cambio aplicado
-- Monto convertido
-- Fecha de la operación
-
----
-
-## Consideraciones de Diseño
-
-- Aplicar **Domain-Driven Design (DDD)** con separación clara de capas
-- Manejo adecuado de errores (moneda inválida, servicio externo no disponible)
-- Código limpio y mantenible
-
----
-
-## Cómo ejecutar
-
-```bash
-./mvnw spring-boot:run
-```
-
-La aplicación levanta en `http://localhost:8080`.
